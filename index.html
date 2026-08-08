@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اتصال به کیف پول تون‌کوین</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(145deg, #0b0e1a 0%, #141b2b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            padding: 20px;
+        }
+        .container {
+            background: rgba(20, 30, 50, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 40px 30px;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 2px rgba(255, 255, 255, 0.08);
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #f5b041, #f1c40f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        .subtitle {
+            color: #9aa8c7;
+            font-size: 0.95rem;
+            margin-bottom: 32px;
+            border-bottom: 1px dashed #2a3650;
+            padding-bottom: 16px;
+        }
+        .wallet-status {
+            background: #1a2438;
+            border-radius: 60px;
+            padding: 14px 20px;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #2e3d5a;
+            box-shadow: inset 0 4px 8px rgba(0,0,0,0.4);
+        }
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff6b6b;
+            transition: 0.3s;
+            box-shadow: 0 0 12px #ff6b6b88;
+        }
+        .dot.connected {
+            background: #51cf66;
+            box-shadow: 0 0 16px #51cf6688;
+        }
+        #statusText {
+            font-weight: 500;
+            font-size: 0.95rem;
+            color: #c8d2e6;
+        }
+        #addressDisplay {
+            font-family: 'Courier New', monospace;
+            background: #0f1627;
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #8ea4d6;
+            border: 1px solid #2d3e5e;
+            max-width: 170px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            direction: ltr;
+        }
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin: 24px 0 18px;
+        }
+        .btn {
+            background: #253141;
+            border: none;
+            padding: 16px 20px;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #d6e2ff;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 1px solid #3e5272;
+            box-shadow: 0 6px 0 #0f1622;
+            letter-spacing: 0.3px;
+        }
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #0f1622;
+        }
+        .btn-primary {
+            background: linear-gradient(145deg, #f5b041, #e67e22);
+            border-color: #f39c12;
+            color: #0b0e1a;
+            box-shadow: 0 6px 0 #b86d1c;
+            font-weight: 700;
+        }
+        .btn-primary:active {
+            box-shadow: 0 2px 0 #b86d1c;
+        }
+        .btn-secondary {
+            background: #1f2a40;
+            border-color: #3d5175;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #0f1622;
+            pointer-events: none;
+        }
+        .info-box {
+            background: #101a2b;
+            padding: 16px;
+            border-radius: 24px;
+            margin-top: 20px;
+            border: 1px solid #293c58;
+            text-align: right;
+            font-size: 0.9rem;
+        }
+        .info-box span {
+            color: #b7c9f0;
+        }
+        .info-box .label {
+            color: #6e85b0;
+            display: block;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .ton-icon {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            background: #0088cc;
+            border-radius: 50%;
+            color: #fff;
+            font-weight: 800;
+            font-size: 16px;
+            line-height: 28px;
+            text-align: center;
+            margin-left: 6px;
+        }
+        .footer {
+            margin-top: 28px;
+            font-size: 0.7rem;
+            color: #4b5e82;
+        }
+        .footer a {
+            color: #7192c9;
+            text-decoration: none;
+        }
+        @media (max-width: 480px) {
+            .container { padding: 28px 16px; }
+            .wallet-status { flex-wrap: wrap; gap: 8px; justify-content: center; }
+            #addressDisplay { max-width: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ TON Wallet</h1>
+    <div class="subtitle">اتصال به کیف پول تون‌کوین</div>
+
+    <div class="wallet-status">
+        <div class="status-indicator">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">قطع</span>
+        </div>
+        <div id="addressDisplay">---</div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-primary" id="connectBtn">🔗 اتصال کیف پول</button>
+        <button class="btn btn-secondary" id="disconnectBtn" disabled>🚫 قطع اتصال</button>
+    </div>
+
+    <div class="info-box" id="infoBox">
+        <span class="label">📋 وضعیت</span>
+        <span id="infoText">برای اتصال کلیک کنید</span>
+    </div>
+
+    <div class="footer">
+        <span>پشتیبانی از کیف‌پول‌های <a href="#" target="_blank">Tonkeeper</a> • <a href="#" target="_blank">Wallet</a></span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ---- عناصر DOM ----
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const statusDot = document.getElementById('statusDot');
+        const statusText = document.getElementById('statusText');
+        const addressDisplay = document.getElementById('addressDisplay');
+        const infoText = document.getElementById('infoText');
+
+        // ---- وضعیت کیف پول ----
+        let walletConnected = false;
+        let walletAddress = '';
+
+        // ---- تابع به‌روزرسانی UI ----
+        function updateUI() {
+            if (walletConnected && walletAddress) {
+                statusDot.className = 'dot connected';
+                statusText.textContent = 'متصل';
+                addressDisplay.textContent = shortenAddress(walletAddress);
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+                infoText.innerHTML = `✅ متصل به <strong>${shortenAddress(walletAddress, 6)}</strong>`;
+            } else {
+                statusDot.className = 'dot';
+                statusText.textContent = 'قطع';
+                addressDisplay.textContent = '---';
+                connectBtn.disabled = false;
+                disconnectBtn.disabled = true;
+                infoText.textContent = '⏳ منتظر اتصال کیف پول...';
+            }
+        }
+
+        // ---- کوتاه کردن آدرس ----
+        function shortenAddress(addr, chars = 4) {
+            if (!addr) return '---';
+            if (addr.length <= 12) return addr;
+            return addr.slice(0, chars) + '...' + addr.slice(-chars);
+        }
+
+        // ---- تابع اتصال به کیف پول TON (با استفاده از TonConnect) ----
+        async function connectWallet() {
+            // بررسی وجود TonConnect SDK
+            if (typeof window.TonConnect === 'undefined') {
+                // بارگذاری داینامیک TonConnect
+                try {
+                    await loadTonConnectSDK();
+                } catch (err) {
+                    infoText.textContent = '❌ خطا در بارگذاری SDK';
+                    console.error(err);
+                    return;
+                }
+            }
+
+            try {
+                // ایجاد نمونه connector (با پشتیبانی از کیف‌پول‌های اصلی TON)
+                const connector = new window.TonConnect({
+                    manifestUrl: 'https://your-domain.com/tonconnect-manifest.json' 
+                    // در عمل باید یک فایل manifest واقعی داشته باشید، اما برای تست بدون آن هم کار می‌کند
+                });
+
+                // درخواست اتصال (درخواست دسترسی به آدرس عمومی)
+                const walletsList = await connector.connect({
+                    tonProof: false  // برای سادگی، اثبات هویت غیرفعال
+                });
+
+                // دریافت آدرس از اولین کیف پول متصل
+                if (connector.connected && connector.wallet) {
+                    const account = connector.wallet.account;
+                    if (account && account.address) {
+                        walletAddress = account.address;
+                        walletConnected = true;
+                        updateUI();
+                        infoText.innerHTML = `✅ متصل به <strong>${shortenAddress(walletAddress, 6)}</strong>`;
+                        // ذخیره connector در window برای استفاده‌ی بعدی
+                        window.__tonConnector = connector;
+                        return;
+                    }
+                }
+
+                // اگر به هر دلیلی آدرس دریافت نشد
+                throw new Error('آدرس کیف پول دریافت نشد');
+
+            } catch (error) {
+                console.error('خطا در اتصال:', error);
+                infoText.textContent = '❌ اتصال ناموفق: ' + (error.message || 'خطای ناشناخته');
+                // ریست وضعیت
+                walletConnected = false;
+                walletAddress = '';
+                updateUI();
+            }
+        }
+
+        // ---- تابع قطع اتصال ----
+        function disconnectWallet() {
+            if (window.__tonConnector) {
+                try {
+                    window.__tonConnector.disconnect();
+                } catch (e) {
+                    console.warn('خطا در قطع اتصال:', e);
+                }
+                delete window.__tonConnector;
+            }
+            walletConnected = false;
+            walletAddress = '';
+            updateUI();
+            infoText.textContent = '🔌 کیف پول قطع شد';
+        }
+
+        // ---- بارگذاری SDK TonConnect از CDN ----
+        function loadTonConnectSDK() {
+            return new Promise((resolve, reject) => {
+                if (typeof window.TonConnect !== 'undefined') {
+                    resolve();
+                    return;
+                }
+                const script = document.createElement('script');
+                script.src = 'https://cdn.jsdelivr.net/npm/@tonconnect/sdk@2.0.0/dist/tonconnect.min.js';
+                script.async = true;
+                script.onload = () => {
+                    if (typeof window.TonConnect !== 'undefined') {
+                        resolve();
+                    } else {
+                        reject(new Error('TonConnect SDK بارگذاری نشد'));
+                    }
+                };
+                script.onerror = () => reject(new Error('خطا در بارگذاری TonConnect SDK'));
+                document.head.appendChild(script);
+            });
+        }
+
+        // ---- رویدادهای دکمه‌ها ----
+        connectBtn.addEventListener('click', connectWallet);
+        disconnectBtn.addEventListener('click', disconnectWallet);
+
+        // ---- بررسی اولیه (در صورت وجود SDK) ----
+        if (typeof window.TonConnect !== 'undefined') {
+            // آماده است
+            console.log('TonConnect SDK از قبل موجود است');
+        } else {
+            // پیش‌بارگذاری SDK در پس‌زمینه (اختیاری)
+            loadTonConnectSDK().catch(err => console.warn('پیش‌بارگذاری SDK:', err));
+        }
+
+        // ---- نمایش راهنما ----
+        infoText.textContent = '🔹 روی دکمه "اتصال کیف پول" کلیک کنید';
+
+        // ---- تابع کمکی برای نمایش خطاها در UI ----
+        window.showTonError = function(msg) {
+            infoText.textContent = '⚠️ ' + msg;
+        };
+
+        // ---- (اختیاری) شبیه‌سازی حالت قطع در صورت بسته شدن کیف پول از بیرون ----
+        // در نسخه واقعی، می‌توانید از رویدادهای TonConnect استفاده کنید.
+        // اینجا یک نمونه ساده برای دمو قرار می‌دهیم.
+        setInterval(() => {
+            if (walletConnected && window.__tonConnector) {
+                // اگر connector وجود دارد ولی وضعیت connected false شد (توسط کیف پول قطع شده)
+                try {
+                    if (!window.__tonConnector.connected) {
+                        // قطع غیرمنتظره
+                        walletConnected = false;
+                        walletAddress = '';
+                        updateUI();
+                        infoText.textContent = '⚠️ کیف پول توسط کاربر قطع شد';
+                        delete window.__tonConnector;
+                    }
+                } catch (e) {
+                    // خطا در دسترسی به connected
+                }
+            }
+        }, 5000); // هر 5 ثانیه چک می‌کند
+
+        // ---- نمایش آدرس در کنسول برای دیباگ ----
+        console.log('✅ صفحه آماده است. برای اتصال کلیک کنید.');
+    })();
+</script>
+</body>
+</html>
